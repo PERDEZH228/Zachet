@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>28 Кабинет — Зачет по физике (666 формул)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  body { background: #140505; color: #f4e8e8; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; transition: background 0.3s; }
+  body.nuclear-red { background: #ff0000 !important; }
+  .container { width: 100%; max-width: 960px; background: #1f0a0a; border: 3px solid #6b0f0f; border-radius: 14px; box-shadow: 0 0 35px rgba(200, 0, 0, 0.35); overflow: hidden; position: relative; transition: 0.3s; }
+  .container.nuclear-red { background: #990000 !important; border-color: #ffcccc !important; box-shadow: 0 0 80px #ff0000 !important; }
+  .screen { display: none; padding: 24px; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+
+  /* Nuclear Red Overlay */
+  .nuclear-flash {
+    position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,60,60,0.92) 0%, rgba(220,0,0,0.98) 100%);
+    pointer-events: none; opacity: 0; z-index: 999; transition: opacity 0.25s;
+  }
+  .nuclear-flash.active { opacity: 1; animation: nuclearPulse 0.35s infinite alternate; }
+  @keyframes nuclearPulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.45); }
+  }
+
+  /* Bloody title */
+  .bloody-title {
+    font-size: 54px;
+    font-weight: 900;
+    color: #d60000;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-shadow: 0 4px 0 #5c0000, 0 8px 18px rgba(255, 0, 0, 0.7);
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .bloody-drips {
+    width: 340px;
+    height: 24px;
+    margin-bottom: 10px;
+  }
+  .subtitle { font-size: 18px; color: #ffb3b3; margin-bottom: 18px; text-align: center; }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; margin-bottom: 18px; }
+  .panel { background: #2b1010; border: 1px solid #591616; border-radius: 10px; padding: 14px; }
+  .panel h3 { color: #ff6b6b; margin-bottom: 10px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .char-cards { display: flex; gap: 12px; justify-content: center; }
+  .char-card {
+    flex: 1; background: #1c0808; border: 2px solid #4d1414; border-radius: 10px; padding: 10px;
+    cursor: pointer; text-align: center; transition: 0.2s;
+  }
+  .char-card:hover { border-color: #a82020; }
+  .char-card.selected { border-color: #ff2a2a; background: #3b1212; box-shadow: 0 0 12px rgba(255, 42, 42, 0.4); }
+  .char-card svg { width: 90px; height: 100px; display: block; margin: 0 auto 6px; }
+  .char-card .name { font-weight: bold; font-size: 15px; color: #fff; }
+  .char-card .perk { font-size: 12px; color: #d99b9b; margin-top: 4px; }
+
+  .diff-btns { display: flex; gap: 8px; }
+  .diff-btn {
+    flex: 1; padding: 10px 8px; background: #1c0808; border: 2px solid #4d1414; color: #f4e8e8;
+    border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 14px;
+  }
+  .diff-btn.selected { border-color: #ff2a2a; background: #7a0c0c; color: #fff; }
+
+  .special-formulas-box {
+    width: 100%; background: #260c0c; border: 1px solid #751818; border-radius: 10px; padding: 12px; margin-bottom: 18px;
+  }
+  .special-formulas-box h3 { color: #ff5252; font-size: 15px; margin-bottom: 8px; text-align: center; }
+  .formula-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .f-chip {
+    padding: 5px 10px; background: #170606; border: 1px solid #8a1c1c; border-radius: 6px;
+    color: #ff9999; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.15s;
+  }
+  .f-chip:hover { background: #521010; color: #fff; }
+  .f-chip.selected { background: #b80d0d; color: #fff; border-color: #ff8080; }
+  .formula-preview { margin-top: 8px; text-align: center; font-size: 14px; color: #ffd6d6; min-height: 20px; font-family: 'Courier New', monospace; }
+
+  .start-btn {
+    padding: 14px 44px; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+    background: linear-gradient(180deg, #e60000, #800000); color: #fff; border: 2px solid #ff6666;
+    border-radius: 10px; cursor: pointer; box-shadow: 0 5px 20px rgba(230, 0, 0, 0.5); transition: 0.2s;
+  }
+  .start-btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+
+  /* Game HUD */
+  .hud {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: #170606; padding: 10px 14px; border-bottom: 2px solid #591616; gap: 10px; flex-wrap: wrap;
+  }
+  .hud-item { font-size: 13px; font-weight: bold; }
+  .hud-item span { color: #ff5c5c; font-size: 15px; }
+  .timer-box {
+    background: #360909; border: 1px solid #a81c1c; padding: 4px 10px; border-radius: 6px;
+    font-family: 'Courier New', monospace; font-size: 15px; font-weight: 900; color: #ffeb3b;
+  }
+  .timer-box.urgent { background: #990000; color: #fff; animation: timerBlink 0.4s infinite alternate; }
+  @keyframes timerBlink { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  .suspicion-wrap { display: flex; align-items: center; gap: 6px; }
+  .bar-bg { width: 120px; height: 14px; background: #330d0d; border: 1px solid #751818; border-radius: 7px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffaa00, #ff0000); transition: width 0.1s; }
+
+  .scene-wrap { width: 100%; position: relative; background: #29221e; }
+  #classroomSvg { width: 100%; height: 340px; display: block; }
+
+  .speech-bubble {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    background: #fff; color: #1a0505; border: 3px solid #b80000; border-radius: 14px;
+    padding: 10px 18px; font-weight: 900; font-size: 17px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    display: none; z-index: 10; text-align: center; max-width: 85%;
+  }
+  .speech-bubble.show { display: block; animation: shake 0.4s infinite; }
+
+  @keyframes shake {
+    0% { transform: translate(-50%, 0) rotate(0deg); }
+    25% { transform: translate(-51%, -2px) rotate(-1.5deg); }
+    50% { transform: translate(-49%, 2px) rotate(1.5deg); }
+    75% { transform: translate(-51%, 1px) rotate(-1deg); }
+    100% { transform: translate(-50%, 0) rotate(0deg); }
+  }
+
+  .target-banner {
+    width: 100%; background: #260c0c; padding: 10px 16px; display: flex; justify-content: space-between;
+    align-items: center; border-top: 1px solid #591616; border-bottom: 1px solid #591616; gap: 10px; flex-wrap: wrap;
+  }
+  .target-formula { font-family: 'Courier New', monospace; font-size: 16px; font-weight: bold; color: #ffeb99; }
+
+  .slip-btn {
+    background: linear-gradient(180deg, #d97706, #92400e);
+    color: #fff;
+    border: 2px solid #fbbf24;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    transition: 0.15s;
+  }
+  .slip-btn:hover:not(:disabled) { transform: scale(1.04); filter: brightness(1.1); }
+  .slip-btn:disabled { background: #3d2c20; border-color: #6b5344; color: #9c887a; cursor: not-allowed; box-shadow: none; }
+
+  /* 10 Cheating methods grid */
+  .methods-grid {
+    width: 100%; padding: 14px 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    background: #1a0707;
+  }
+  .method-btn {
+    background: #2e1111; border: 1px solid #6e1c1c; border-radius: 8px; padding: 8px 6px;
+    color: #f4e8e8; cursor: pointer; text-align: center; transition: 0.15s; display: flex;
+    flex-direction: column; justify-content: space-between; min-height: 74px;
+  }
+  .method-btn:hover { background: #471717; border-color: #ff4d4d; }
+  .method-btn.active-cheat { background: #990f0f; border-color: #ffcccc; box-shadow: 0 0 12px rgba(255, 50, 50, 0.7); }
+  .m-title { font-weight: bold; font-size: 12px; color: #fff; margin-bottom: 4px; }
+  .m-stats { font-size: 10px; color: #ffb3b3; }
+
+  .controls-hint { font-size: 12px; color: #b88a8a; padding: 8px; text-align: center; }
+
+  /* End Screen */
+  .end-title { font-size: 36px; font-weight: 900; margin-bottom: 12px; text-align: center; text-shadow: 0 3px 10px rgba(0,0,0,0.8); }
+  .end-desc { font-size: 17px; color: #f0d5d5; margin-bottom: 18px; text-align: center; max-width: 620px; line-height: 1.5; }
+  .ash-illustration { width: 220px; height: 140px; margin-bottom: 16px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="nuclear-flash" id="nuclearFlash"></div>
+
+<div class="container" id="mainContainer">
+  <!-- START SCREEN -->
+  <div id="startScreen" class="screen active">
+    <div class="bloody-title">28 КАБИНЕТ</div>
+    <svg class="bloody-drips" viewBox="0 0 340 24">
+      <path d="M10,0 Q15,22 20,0 M55,0 Q60,16 65,0 M110,0 Q116,24 122,0 M170,0 Q175,18 180,0 M230,0 Q236,23 242,0 M295,0 Q300,15 305,0" fill="#b30000"/>
+    </svg>
+    <div class="subtitle">Небольшой зачетик по физике: <b>666 формул</b>. Успей до звонка, иначе Людмила Викторовна испепелит тебя лазерами из глаз!</div>
+
+    <div class="menu-grid">
+      <div class="panel">
+        <h3>1. Выбери жертву зачета</h3>
+        <div class="char-cards">
+          <div class="char-card selected" data-char="vika" onclick="selectChar('vika')">
+            <svg viewBox="0 0 100 110">
+              <path d="M68,35 Q88,45 84,78 Q78,72 72,55 Z" fill="#9c7a54"/>
+              <rect x="28" y="75" width="44" height="32" rx="10" fill="#f7f9fc"/>
+              <path d="M32,75 L50,95 L68,75 L72,107 L28,107 Z" fill="#232730"/>
+              <path d="M40,75 L50,92 L60,75 Z" fill="#ffffff"/>
+              <rect x="44" y="63" width="12" height="14" rx="4" fill="#f5d5c6"/>
+              <ellipse cx="50" cy="44" rx="20" ry="23" fill="#fae0d4"/>
+              <path d="M30,42 Q30,18 50,18 Q70,18 70,42 Q64,26 50,26 Q36,26 30,42 Z" fill="#a8845c"/>
+              <circle cx="42" cy="43" r="2.2" fill="#2b211a"/>
+              <circle cx="58" cy="43" r="2.2" fill="#2b211a"/>
+              <path d="M38,38 Q42,36 46,38" stroke="#7d6040" stroke-width="1.5" fill="none"/>
+              <path d="M54,38 Q58,36 62,38" stroke="#7d6040" stroke-width="1.5" fill="none"/>
+              <path d="M44,54 Q50,58 56,54" stroke="#c97a76" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="name">Вика</div>
+            <div class="perk">Тихая и быстрая (-15% палева)</div>
+          </div>
+
+          <div class="char-card" data-char="vasilisa" onclick="selectChar('vasilisa')">
+            <svg viewBox="0 0 100 110">
+              <path d="M26,45 Q24,80 32,95 L68,95 Q76,80 74,45 Z" fill="#b89a6e"/>
+              <rect x="24" y="75" width="52" height="32" rx="12" fill="#ffffff" stroke="#dcdcdc" stroke-width="1.5"/>
+              <path d="M42,75 L50,88 L58,75" stroke="#cfcfcf" stroke-width="1.5" fill="none"/>
+              <rect x="44" y="63" width="12" height="14" rx="4" fill="#f2cfc0"/>
+              <ellipse cx="50" cy="44" rx="20" ry="23" fill="#f7d8ca"/>
+              <path d="M30,42 Q30,18 50,18 Q70,18 70,42 Q60,25 50,27 Q40,25 30,42 Z" fill="#c7ab7e"/>
+              <circle cx="41" cy="44" r="8" fill="rgba(255,255,255,0.25)" stroke="#9e8b70" stroke-width="1.2"/>
+              <circle cx="59" cy="44" r="8" fill="rgba(255,255,255,0.25)" stroke="#9e8b70" stroke-width="1.2"/>
+              <path d="M33,42 Q41,34 49,42" stroke="#593728" stroke-width="2.6" fill="none"/>
+              <path d="M51,42 Q59,34 67,42" stroke="#593728" stroke-width="2.6" fill="none"/>
+              <line x1="49" y1="43" x2="51" y2="43" stroke="#d4af37" stroke-width="1.5"/>
+              <circle cx="41" cy="44" r="2" fill="#3a4a59"/>
+              <circle cx="59" cy="44" r="2" fill="#3a4a59"/>
+              <path d="M45,55 Q50,57 55,55" stroke="#bf7373" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="name">Василиса</div>
+            <div class="perk">Острый глаз (+20% скорость списывания)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Уровень сложности</h3>
+        <div class="diff-btns" style="margin-bottom: 14px;">
+          <button class="diff-btn selected" data-diff="easy" onclick="selectDiff('easy')">Легкий<br><small>15 формул • 65с</small></button>
+          <button class="diff-btn" data-diff="medium" onclick="selectDiff('medium')">Средний<br><small>30 формул • 95с</small></button>
+          <button class="diff-btn" data-diff="hard" onclick="selectDiff('hard')">Кошмар 28-го<br><small>66 формул • 150с</small></button>
+        </div>
+        <div style="font-size: 12px; color: #d9a3a3; line-height: 1.4;">
+          <b>Как играть:</b> Зажимай кнопку способа списывания (или клавиши <b>1–0</b>). Следи за таймером до конца урока: когда время выйдет, пощады не будет!
+        </div>
+      </div>
+    </div>
+
+    <div class="special-formulas-box">
+      <h3>Особые билеты из списка 666 формул (нажми, чтобы сфокусироваться на номере):</h3>
+      <div class="formula-chips" id="formulaChips"></div>
+      <div class="formula-preview" id="formulaPreview">Выбери любой номер билета, чтобы подсмотреть формулу перед зачетом...</div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">Начать зачет</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="screen" style="padding: 0;">
+    <div class="hud">
+      <div class="hud-item">Персонаж: <span id="hudChar">Вика</span></div>
+      <div class="hud-item">Списано: <span id="hudProgress">0 / 15</span></div>
+      <div class="timer-box" id="hudTimer">До звонка: 01:05</div>
+      <div class="hud-item">Взгляд: <span id="hudState" style="color:#7dff7d;">Отвернулась</span></div>
+      <div class="suspicion-wrap">
+        <span style="font-size:13px; font-weight:bold;">Палево:</span>
+        <div class="bar-bg"><div class="bar-fill" id="suspicionBar"></div></div>
+      </div>
+    </div>
+
+    <div class="scene-wrap">
+      <div class="speech-bubble" id="teacherSpeech">ХА-ХА-ХА-ХА! ПОПАЛАСЬ!</div>
+      <svg id="classroomSvg" viewBox="0 0 900 340">
+        <!-- Classroom wall -->
+        <rect x="0" y="0" width="900" height="230" fill="#e8dcc8"/>
+        <!-- Wooden paneling -->
+        <rect x="0" y="160" width="900" height="70" fill="#c49a6c"/>
+        <!-- Blackboard -->
+        <rect x="240" y="25" width="420" height="125" rx="4" fill="#1e3b2b" stroke="#5c3a21" stroke-width="6"/>
+        <text x="450" y="55" fill="#d60000" font-size="18" font-weight="bold" text-anchor="middle">КАБИНЕТ № 28 — ЗАЧЕТ (666 ФОРМУЛ)</text>
+        <text x="450" y="85" fill="#e6f2eb" font-size="15" font-family="Courier New" text-anchor="middle" id="boardFormula">F = m · a   |   E = m · c²   |   U = I · R</text>
+        <text x="450" y="115" fill="#a3c2b0" font-size="13" text-anchor="middle">«Не успеешь до звонка — испепелю!»</text>
+
+        <!-- Floor -->
+        <rect x="0" y="230" width="900" height="110" fill="#7a5236"/>
+
+        <!-- Vision Cone of Lyudmila Viktorovna -->
+        <polygon id="visionCone" points="450,150 280,340 620,340" fill="rgba(255, 220, 50, 0.16)"/>
+
+        <!-- Student Desk Foreground -->
+        <rect x="140" y="255" width="620" height="85" rx="6" fill="#a87548" stroke="#5e3d20" stroke-width="4"/>
+        <!-- Notebook & Cheat visual indicator -->
+        <rect id="deskSheet" x="370" y="270" width="160" height="55" rx="3" fill="#fffdf7" stroke="#ccc" stroke-width="2"/>
+        <line x1="385" y1="285" x2="515" y2="285" stroke="#7aa2d6" stroke-width="1.5"/>
+        <line x1="385" y1="298" x2="515" y2="298" stroke="#7aa2d6" stroke-width="1.5"/>
+        <line x1="385" y1="311" x2="475" y2="311" stroke="#7aa2d6" stroke-width="1.5"/>
+        <text id="cheatActionLabel" x="450" y="250" fill="#ffeb3b" font-size="15" font-weight="bold" text-anchor="middle"></text>
+
+        <!-- Active Student Avatar at Desk -->
+        <g id="activeStudentSvg" transform="translate(270, 235)"></g>
+
+        <!-- Ash Pile (hidden until time runs out!) -->
+        <g id="studentAshGroup" transform="translate(270, 290)" style="display:none;">
+          <ellipse cx="0" cy="18" rx="48" ry="14" fill="#2b2b2b"/>
+          <path d="M-40,18 Q-22,-10 0,8 Q18,-14 38,18 Z" fill="#4a4a4a"/>
+          <path d="M-26,18 Q-10,-4 4,12 Q16,-2 28,18 Z" fill="#6e6e6e"/>
+          <circle cx="-12" cy="12" r="2.5" fill="#ff4500"/>
+          <circle cx="8" cy="10" r="2" fill="#ff6a00"/>
+          <circle cx="-2" cy="4" r="1.8" fill="#ffae00"/>
+          <!-- Smoke wisps -->
+          <path d="M-10,0 Q-18,-18 -8,-34 Q0,-48 -10,-62" stroke="rgba(220,220,220,0.65)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M10,-2 Q18,-20 8,-36 Q0,-50 12,-66" stroke="rgba(200,200,200,0.55)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Teacher Group (Lyudmila Viktorovna) -->
+        <g id="teacherGroup" transform="translate(450, 145)">
+          <path d="M-38,45 Q-35,10 0,10 Q35,10 38,45 L44,115 L-44,115 Z" fill="#141417"/>
+          <path d="M-16,12 L0,44 L16,12" stroke="#ffffff" stroke-width="3" fill="none"/>
+          <path d="M-11,14 Q0,38 11,14" stroke="#d4af37" stroke-width="1.2" fill="none"/>
+          <rect x="-9" y="-4" width="18" height="18" rx="5" fill="#f0c8b6"/>
+          <ellipse cx="0" cy="-24" rx="22" ry="26" fill="#f5d2c1"/>
+          <path d="M-23,-24 Q-25,-54 0,-54 Q25,-54 23,-24 Q20,-38 12,-36 Q4,-34 -4,-37 Q-14,-35 -23,-24 Z" fill="#7d4728"/>
+          <path d="M-15,-46 Q-5,-35 2,-45 M2,-46 Q10,-35 18,-44" stroke="#a6693f" stroke-width="2.5" fill="none"/>
+          <g id="teacherFace">
+            <circle id="teacherEyeL" cx="-8" cy="-25" r="2.3" fill="#1f1612"/>
+            <circle id="teacherEyeR" cx="8" cy="-25" r="2.3" fill="#1f1612"/>
+            <path d="M-13,-30 Q-8,-32 -4,-30" stroke="#5e351e" stroke-width="1.5" fill="none"/>
+            <path d="M4,-30 Q8,-32 13,-30" stroke="#5e351e" stroke-width="1.5" fill="none"/>
+            <path d="M-2,-22 L0,-16 L3,-17" stroke="#cfa18c" stroke-width="1.5" fill="none"/>
+            <path id="teacherMouth" d="M-7,-10 Q0,-8 7,-10" stroke="#9e4747" stroke-width="2" fill="none"/>
+          </g>
+          <path id="teacherBackHair" d="M-23,-24 Q-25,-54 0,-54 Q25,-54 23,-24 Q22,2 0,2 Q-22,2 -23,-24 Z" fill="#7d4728" style="display:none;"/>
+        </g>
+
+        <!-- Eye Lasers Layer -->
+        <g id="laserLayer" style="display:none;">
+          <line id="laserBeam1" x1="442" y1="120" x2="265" y2="295" stroke="#ff0000" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+          <line id="laserBeam1Core" x1="442" y1="120" x2="265" y2="295" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <line id="laserBeam2" x1="458" y1="120" x2="275" y2="295" stroke="#ff0000" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+          <line id="laserBeam2Core" x1="458" y1="120" x2="275" y2="295" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="270" cy="295" r="36" fill="#ff3300" opacity="0.85"/>
+          <circle cx="270" cy="295" r="18" fill="#ffffaa"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="target-banner">
+      <div class="target-formula" id="currentTargetText">Билет №7: F = m · a (Второй закон Ньютона)</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="slip-btn" id="slipSheetBtn" onclick="slipFullSheet()">📄 Подложить листок со всеми формулами (пробел)</button>
+        <div style="font-size:13px; color:#ffb3b3;">Прогресс формулы: <b id="formulaPct">0%</b></div>
+      </div>
+    </div>
+
+    <div class="methods-grid" id="methodsGrid"></div>
+    <div class="controls-hint">Подсказка: Удерживайте кнопку мыши или клавиши <b>1–0</b> для списывания. Нажмите <b>Пробел</b>, чтобы попробовать подложить листок со всеми формулами!</div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endScreen" class="screen">
+    <div class="end-title" id="endTitle">ПОПАЛАСЬ!</div>
+    <svg class="ash-illustration" id="ashIllustration" viewBox="0 0 220 140">
+      <ellipse cx="110" cy="115" rx="75" ry="18" fill="#1f0505"/>
+      <path d="M45,115 Q75,65 110,95 Q140,60 175,115 Z" fill="#3a3a3a"/>
+      <path d="M68,115 Q92,80 115,102 Q135,82 155,115 Z" fill="#5e5e5e"/>
+      <circle cx="92" cy="105" r="3.5" fill="#ff3300"/>
+      <circle cx="122" cy="102" r="3" fill="#ff6600"/>
+      <circle cx="108" cy="92" r="2.5" fill="#ffcc00"/>
+      <path d="M95,82 Q82,55 98,32 Q110,14 95,2" stroke="#ffd6d6" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M122,80 Q135,52 118,30 Q106,12 124,2" stroke="#ffd6d6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="end-desc" id="endDesc">Людмила Викторовна зашла со спины и засмеялась своим эталонным смехом на весь 28 кабинет!</div>
+    <button class="start-btn" onclick="resetToMenu()">В меню 28 кабинета</button>
+  </div>
+</div>
+
+<script>
+  const SPECIAL_FORMULAS = [
+    { num: 7, formula: "F = m · a", name: "Второй закон Ньютона" },
+    { num: 10, formula: "p = m · v", name: "Импульс тела" },
+    { num: 13, formula: "E_k = (m · v²) / 2", name: "Кинетическая энергия" },
+    { num: 25, formula: "P · V = ν · R · T", name: "Уравнение Менделеева — Клапейрона" },
+    { num: 28, formula: "Q = c · m · ΔT", name: "Количество теплоты (Магия 28 кабинета)" },
+    { num: 32, formula: "F_К = k · |q₁| · |q₂| / r²", name: "Закон Кулона" },
+    { num: 34, formula: "I = U / R", name: "Закон Ома для участка цепи" },
+    { num: 44, formula: "Φ = B · S · cos(α)", name: "Магнитный поток" },
+    { num: 67, formula: "1 / F = 1 / d + 1 / f", name: "Формула тонкой линзы" },
+    { num: 77, formula: "h · ν = A_вых + E_k", name: "Уравнение Эйнштейна для фотоэффекта" },
+    { num: 666, formula: "E = m · c²  &  λ = h / p", name: "Финальный босс 666-й формулы" }
+  ];
+
+  const CHEAT_METHODS = [
+    { id: 1, key: "1", name: "1. Телефон под партой", speed: 28, risk: 34, desc: "Быстро, но светится экран" },
+    { id: 2, key: "2", name: "2. Гармошка в рукаве", speed: 18, risk: 16, desc: "Классика жанра" },
+    { id: 3, key: "3", name: "3. Надписи на столе", speed: 14, risk: 10, desc: "Карандашом по парте" },
+    { id: 4, key: "4", name: "4. Умные часы", speed: 24, risk: 26, desc: "Мелкий шрифт на запястье" },
+    { id: 5, key: "5", name: "5. Шпора на линейке", speed: 16, risk: 13, desc: "Нацарапано с обратной стороны" },
+    { id: 6, key: "6", name: "6. Этикетка от воды", speed: 20, risk: 19, desc: "Вместо состава — физика" },
+    { id: 7, key: "7", name: "7. Взгляд к соседу", speed: 22, risk: 25, desc: "Тянуть шею опасно" },
+    { id: 8, key: "8", name: "8. Запись на руке", speed: 15, risk: 11, desc: "Прямо по коже ручкой" },
+    { id: 9, key: "9", name: "9. Подмена черновика", speed: 32, risk: 40, desc: "Огромный риск, суперскорость" },
+    { id: 0, key: "0", name: "10. Шпора в пенале", speed: 19, risk: 17, desc: "Прикрыто ручками и ластиком" }
+  ];
+
+  let selectedChar = "vika";
+  let selectedDiff = "easy";
+  let focusNum = 28;
+  let gameRunning = false;
+  let suspicion = 0;
+  let formulasDone = 0;
+  let formulasGoal = 15;
+  let timeLeft = 65;
+  let currentFormulaProgress = 0;
+  let currentTarget = SPECIAL_FORMULAS[0];
+  let activeMethod = null;
+  let slipCooldown = 0;
+  let speechTimeout = null;
+
+  // Teacher AI state
+  let teacherX = 450;
+  let teacherDir = 1;
+  let teacherLooking = false;
+  let teacherTimer = 0;
+  let animFrame = null;
+  let lastTime = 0;
+
+  function initUI() {
+    const chipsEl = document.getElementById("formulaChips");
+    chipsEl.innerHTML = SPECIAL_FORMULAS.map(f =>
+      `<div class="f-chip ${f.num === focusNum ? 'selected' : ''}" onclick="selectFocusFormula(${f.num})">№ ${f.num}</div>`
+    ).join("");
+    updatePreview();
+
+    const mGrid = document.getElementById("methodsGrid");
+    mGrid.innerHTML = CHEAT_METHODS.map(m => `
+      <button class="method-btn" id="mbtn-${m.id}"
+        onmousedown="startCheating(${m.id})" onmouseup="stopCheating()" onmouseleave="stopCheating()"
+        ontouchstart="event.preventDefault(); startCheating(${m.id})" ontouchend="stopCheating()">
+        <div class="m-title">${m.name}</div>
+        <div class="m-stats">Скор: +${m.speed}% | Риск: ${m.risk}%</div>
+      </button>
+    `).join("");
+  }
+
+  function selectChar(c) {
+    selectedChar = c;
+    document.querySelectorAll(".char-card").forEach(el => el.classList.toggle("selected", el.dataset.char === c));
+  }
+
+  function selectDiff(d) {
+    selectedDiff = d;
+    document.querySelectorAll(".diff-btn").forEach(el => el.classList.toggle("selected", el.dataset.diff === d));
+  }
+
+  function selectFocusFormula(num) {
+    focusNum = num;
+    document.querySelectorAll(".f-chip").forEach(el => el.classList.toggle("selected", el.textContent === "№ " + num));
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const item = SPECIAL_FORMULAS.find(f => f.num === focusNum);
+    if (item) {
+      document.getElementById("formulaPreview").innerHTML = `<b>Билет №${item.num}:</b> ${item.formula} — <i>${item.name}</i>`;
+    }
+  }
+
+  function clearNuclearState() {
+    document.body.classList.remove("nuclear-red");
+    document.getElementById("mainContainer").classList.remove("nuclear-red");
+    document.getElementById("nuclearFlash").classList.remove("active");
+    document.getElementById("laserLayer").style.display = "none";
+    document.getElementById("studentAshGroup").style.display = "none";
+    document.getElementById("activeStudentSvg").style.display = "block";
+    document.getElementById("ashIllustration").style.display = "none";
+    document.getElementById("teacherEyeL").setAttribute("fill", "#1f1612");
+    document.getElementById("teacherEyeR").setAttribute("fill", "#1f1612");
+    document.getElementById("teacherEyeL").setAttribute("r", "2.3");
+    document.getElementById("teacherEyeR").setAttribute("r", "2.3");
+  }
+
+  function renderDeskStudent() {
+    const g = document.getElementById("activeStudentSvg");
+    if (selectedChar === "vika") {
+      g.innerHTML = `
+        <path d="M40,20 Q65,30 60,65 Q52,58 45,40 Z" fill="#9c7a54"/>
+        <rect x="-25" y="55" width="50" height="45" rx="10" fill="#f7f9fc"/>
+        <path d="M-20,55 L0,78 L20,55 L24,100 L-24,100 Z" fill="#232730"/>
+        <ellipse cx="0" cy="24" rx="22" ry="25" fill="#fae0d4"/>
+        <path d="M-22,22 Q-22,-4 0,-4 Q22,-4 22,22 Q15,6 0,6 Q-15,6 -22,22 Z" fill="#a8845c"/>
+        <circle cx="-8" cy="23" r="2.3" fill="#2b211a"/>
+        <circle cx="8" cy="23" r="2.3" fill="#2b211a"/>
+        <path d="M-6,35 Q0,39 6,35" stroke="#c97a76" stroke-width="2" fill="none"/>
+      `;
+    } else {
+      g.innerHTML = `
+        <path d="M-26,25 Q-28,65 -20,85 L20,85 Q28,65 26,25 Z" fill="#b89a6e"/>
+        <rect x="-28" y="55" width="56" height="45" rx="12" fill="#ffffff" stroke="#dcdcdc" stroke-width="1.5"/>
+        <ellipse cx="0" cy="24" rx="22" ry="25" fill="#f7d8ca"/>
+        <path d="M-22,22 Q-22,-4 0,-4 Q22,-4 22,22 Q12,5 0,7 Q-12,5 -22,22 Z" fill="#c7ab7e"/>
+        <circle cx="-9" cy="24" r="8.5" fill="rgba(255,255,255,0.25)" stroke="#9e8b70" stroke-width="1.2"/>
+        <circle cx="9" cy="24" r="8.5" fill="rgba(255,255,255,0.25)" stroke="#9e8b70" stroke-width="1.2"/>
+        <path d="M-17,22 Q-9,14 -1,22" stroke="#593728" stroke-width="2.8" fill="none"/>
+        <path d="M1,22 Q9,14 17,22" stroke="#593728" stroke-width="2.8" fill="none"/>
+        <circle cx="-9" cy="24" r="2" fill="#3a4a59"/>
+        <circle cx="9" cy="24" r="2" fill="#3a4a59"/>
+        <path d="M-5,36 Q0,38 5,36" stroke="#bf7373" stroke-width="2" fill="none"/>
+      `;
+    }
+  }
+
+  function pickNextTarget() {
+    if (formulasDone === 0) {
+      currentTarget = SPECIAL_FORMULAS.find(f => f.num === focusNum) || SPECIAL_FORMULAS[0];
+    } else if (formulasDone === formulasGoal - 1) {
+      currentTarget = SPECIAL_FORMULAS.find(f => f.num === 666);
+    } else {
+      currentTarget = SPECIAL_FORMULAS[Math.floor(Math.random() * SPECIAL_FORMULAS.length)];
+    }
+    document.getElementById("currentTargetText").textContent = `Билет №${currentTarget.num}: ${currentTarget.formula} (${currentTarget.name})`;
+    document.getElementById("boardFormula").textContent = currentTarget.formula;
+  }
+
+  function showSpeech(text, durationMs) {
+    const speech = document.getElementById("teacherSpeech");
+    speech.textContent = text;
+    speech.classList.add("show");
+    document.getElementById("teacherMouth").setAttribute("d", "M-9,-12 Q0,2 9,-12 Z");
+    if (speechTimeout) clearTimeout(speechTimeout);
+    if (durationMs > 0) {
+      speechTimeout = setTimeout(() => {
+        if (gameRunning) {
+          speech.classList.remove("show");
+          document.getElementById("teacherMouth").setAttribute("d", "M-7,-10 Q0,-8 7,-10");
+        }
+      }, durationMs);
+    }
+  }
+
+  function slipFullSheet() {
+    if (!gameRunning || slipCooldown > 0) return;
+    stopCheating();
+
+    teacherLooking = true;
+    teacherTimer = 2.6;
+    slipCooldown = 6.0;
+
+    const sheet = document.getElementById("deskSheet");
+    sheet.setAttribute("fill", "#fef08a");
+    setTimeout(() => sheet.setAttribute("fill", "#fffdf7"), 600);
+
+    const lost = Math.min(formulasDone, Math.max(1, Math.ceil(formulasDone * 0.4)));
+    formulasDone = Math.max(0, formulasDone - lost);
+    currentFormulaProgress = 0;
+    suspicion = Math.min(92, suspicion + 24);
+    pickNextTarget();
+    updateHUD();
+
+    const name = selectedChar === "vika" ? "Вика" : "Василиса";
+    const phrases = [
+      `А-ХА-ХА-ХА! ${name}, ты серьезно подложила готовый листок со всеми формулами?! Угараю! Бери чистый лист и переписывай заново!`,
+      `ХА-ХА-ХА! Хитрая какая, весь список 666 формул принесла! Ну-ну, смешно! Садись и переписывай всё с самого начала!`,
+      `ОЙ, НЕ МОГУ, А-ХА-ХА! Подменила листок?! Забираю это творчество, ${name}, переписывай заново!`
+    ];
+    const msg = phrases[Math.floor(Math.random() * phrases.length)];
+    showSpeech(msg, 3400);
+    document.getElementById("cheatActionLabel").textContent = "Людмила Викторовна угарает: «Переписывай!»";
+    setTimeout(() => {
+      if (gameRunning && !activeMethod) document.getElementById("cheatActionLabel").textContent = "";
+    }, 3000);
+  }
+
+  function startGame() {
+    clearNuclearState();
+    formulasGoal = selectedDiff === "easy" ? 15 : (selectedDiff === "medium" ? 30 : 66);
+    timeLeft = selectedDiff === "easy" ? 65 : (selectedDiff === "medium" ? 95 : 150);
+    formulasDone = 0;
+    suspicion = 0;
+    currentFormulaProgress = 0;
+    activeMethod = null;
+    slipCooldown = 0;
+    teacherX = 450;
+    teacherLooking = false;
+    teacherTimer = 2.0;
+
+    document.getElementById("hudChar").textContent = selectedChar === "vika" ? "Вика" : "Василиса";
+    document.getElementById("teacherSpeech").classList.remove("show");
+    document.getElementById("teacherMouth").setAttribute("d", "M-7,-10 Q0,-8 7,-10");
+    renderDeskStudent();
+    pickNextTarget();
+    updateHUD();
+
+    document.getElementById("startScreen").classList.remove("active");
+    document.getElementById("endScreen").classList.remove("active");
+    document.getElementById("gameScreen").classList.add("active");
+
+    gameRunning = true;
+    lastTime = performance.now();
+    animFrame = requestAnimationFrame(gameLoop);
+  }
+
+  function startCheating(id) {
+    if (!gameRunning) return;
+    activeMethod = CHEAT_METHODS.find(m => m.id === id);
+    document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active-cheat"));
+    const btn = document.getElementById("mbtn-" + id);
+    if (btn) btn.classList.add("active-cheat");
+    document.getElementById("cheatActionLabel").textContent = "Списываем: " + activeMethod.name;
+  }
+
+  function stopCheating() {
+    activeMethod = null;
+    document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active-cheat"));
+    document.getElementById("cheatActionLabel").textContent = "";
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const mins = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function updateHUD() {
+    document.getElementById("hudProgress").textContent = `${formulasDone} / ${formulasGoal}`;
+    document.getElementById("formulaPct").textContent = `${Math.floor(currentFormulaProgress)}%`;
+    document.getElementById("suspicionBar").style.width = `${Math.min(100, suspicion)}%`;
+
+    const timerEl = document.getElementById("hudTimer");
+    timerEl.textContent = `До звонка: ${formatTime(timeLeft)}`;
+    timerEl.classList.toggle("urgent", timeLeft <= 12);
+
+    const slipBtn = document.getElementById("slipSheetBtn");
+    if (slipCooldown > 0) {
+      slipBtn.disabled = true;
+      slipBtn.textContent = `📄 Новый листок через ${Math.ceil(slipCooldown)}с`;
+    } else {
+      slipBtn.disabled = false;
+      slipBtn.textContent = `📄 Подложить листок со всеми формулами (пробел)`;
+    }
+
+    const stateEl = document.getElementById("hudState");
+    const faceEl = document.getElementById("teacherFace");
+    const backHairEl = document.getElementById("teacherBackHair");
+    const coneEl = document.getElementById("visionCone");
+
+    if (teacherLooking) {
+      stateEl.textContent = "СМОТРИТ!";
+      stateEl.style.color = "#ff3b3b";
+      faceEl.style.display = "block";
+      backHairEl.style.display = "none";
+      coneEl.setAttribute("fill", "rgba(255, 30, 30, 0.28)");
+    } else {
+      stateEl.textContent = "Пишет на доске";
+      stateEl.style.color = "#7dff7d";
+      faceEl.style.display = "none";
+      backHairEl.style.display = "block";
+      coneEl.setAttribute("fill", "rgba(120, 255, 120, 0.08)");
+    }
+  }
+
+  function gameLoop(now) {
+    if (!gameRunning) return;
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    // Lesson timer
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateHUD();
+      endGame("timeout");
+      return;
+    }
+
+    if (slipCooldown > 0) {
+      slipCooldown = Math.max(0, slipCooldown - dt);
+    }
+
+    // Teacher movement
+    const speedMult = selectedDiff === "easy" ? 75 : (selectedDiff === "medium" ? 120 : 175);
+    teacherX += teacherDir * speedMult * dt;
+    if (teacherX > 720) { teacherX = 720; teacherDir = -1; }
+    if (teacherX < 180) { teacherX = 180; teacherDir = 1; }
+
+    document.getElementById("teacherGroup").setAttribute("transform", `translate(${teacherX}, 145)`);
+    document.getElementById("visionCone").setAttribute("points", `${teacherX},150 ${teacherX - 180},340 ${teacherX + 180},340`);
+
+    // Teacher turn timer
+    teacherTimer -= dt;
+    if (teacherTimer <= 0) {
+      teacherLooking = !teacherLooking;
+      if (teacherLooking) {
+        teacherTimer = selectedDiff === "easy" ? 1.8 : (selectedDiff === "medium" ? 2.2 : 2.6);
+      } else {
+        teacherTimer = selectedDiff === "easy" ? 2.5 : (selectedDiff === "medium" ? 2.0 : 1.5);
+      }
+    }
+
+    // Cheating logic
+    if (activeMethod) {
+      const charSpeedBonus = selectedChar === "vasilisa" ? 1.2 : 1.0;
+      const charRiskMult = selectedChar === "vika" ? 0.85 : 1.0;
+
+      currentFormulaProgress += activeMethod.speed * charSpeedBonus * dt * 1.6;
+      if (currentFormulaProgress >= 100) {
+        currentFormulaProgress = 0;
+        formulasDone++;
+        if (formulasDone >= formulasGoal) {
+          endGame("win");
+          return;
+        }
+        pickNextTarget();
+      }
+
+      const proximity = Math.max(0.4, 1.5 - Math.abs(teacherX - 270) / 350);
+      if (teacherLooking) {
+        suspicion += activeMethod.risk * charRiskMult * proximity * dt * 2.4;
+      } else {
+        suspicion += activeMethod.risk * charRiskMult * dt * 0.25;
+      }
+    } else {
+      suspicion = Math.max(0, suspicion - 14 * dt);
+    }
+
+    updateHUD();
+
+    if (suspicion >= 100) {
+      endGame("caught");
+      return;
+    }
+
+    animFrame = requestAnimationFrame(gameLoop);
+  }
+
+  function endGame(reason) {
+    gameRunning = false;
+    stopCheating();
+    cancelAnimationFrame(animFrame);
+    const charName = selectedChar === "vika" ? "Вика" : "Василиса";
+
+    if (reason === "timeout") {
+      // Teacher turns to student, glows nuclear red eyes, fires lasers, and turns student into ash!
+      teacherLooking = true;
+      updateHUD();
+      document.getElementById("teacherEyeL").setAttribute("fill", "#ff0000");
+      document.getElementById("teacherEyeR").setAttribute("fill", "#ff0000");
+      document.getElementById("teacherEyeL").setAttribute("r", "4.5");
+      document.getElementById("teacherEyeR").setAttribute("r", "4.5");
+
+      const laserLayer = document.getElementById("laserLayer");
+      document.getElementById("laserBeam1").setAttribute("x1", teacherX - 8);
+      document.getElementById("laserBeam1Core").setAttribute("x1", teacherX - 8);
+      document.getElementById("laserBeam2").setAttribute("x1", teacherX + 8);
+      document.getElementById("laserBeam2Core").setAttribute("x1", teacherX + 8);
+      laserLayer.style.display = "block";
+
+      // Nuclear red screen effect
+      document.body.classList.add("nuclear-red");
+      document.getElementById("mainContainer").classList.add("nuclear-red");
+      document.getElementById("nuclearFlash").classList.add("active");
+
+      showSpeech("ЗВОНОК ПРОЗВЕНЕЛ! ВРЕМЯ ВЫШЛО! ИСПЕПЕЛЯЮ!", 0);
+
+      // Vaporize student into ash pile
+      setTimeout(() => {
+        document.getElementById("activeStudentSvg").style.display = "none";
+        document.getElementById("studentAshGroup").style.display = "block";
+      }, 450);
+
+      setTimeout(() => {
+        document.getElementById("nuclearFlash").classList.remove("active");
+        document.getElementById("gameScreen").classList.remove("active");
+        document.getElementById("endScreen").classList.add("active");
+        document.getElementById("ashIllustration").style.display = "block";
+        document.getElementById("endTitle").textContent = "ВРЕМЯ ВЫШЛО — ОСТАЛСЯ ТОЛЬКО ПРАХ!";
+        document.getElementById("endTitle").style.color = "#ffffff";
+        document.getElementById("endDesc").textContent = `Урок в 28 кабинете закончился, а зачет не сдан (${formulasDone} из ${formulasGoal} формул). Людмила Викторовна активировала лазеры из глаз и испепелила ${selectedChar === 'vika' ? 'Вику' : 'Василису'} до кучки пепла!`;
+      }, 2100);
+    } else if (reason === "caught") {
+      showSpeech("А-ХА-ХА-ХА-ХА! Эталонный смех Людмилы Викторовны! Попалась!", 0);
+      setTimeout(() => {
+        document.getElementById("gameScreen").classList.remove("active");
+        document.getElementById("endScreen").classList.add("active");
+        document.getElementById("endTitle").textContent = "ТЕБЯ ПОЙМАЛИ В 28 КАБИНЕТЕ!";
+        document.getElementById("endTitle").style.color = "#ff2a2a";
+        document.getElementById("endDesc").textContent = `Людмила Викторовна эталонно рассмеялась на весь класс! ${charName} успела списать только ${formulasDone} из ${formulasGoal} формул.`;
+      }, 1600);
+    } else {
+      document.getElementById("gameScreen").classList.remove("active");
+      document.getElementById("endScreen").classList.add("active");
+      document.getElementById("endTitle").textContent = "ЗАЧЕТ СДАН! 666 ФОРМУЛ ПОКОРЕНЫ!";
+      document.getElementById("endTitle").style.color = "#6bff6b";
+      document.getElementById("endDesc").textContent = `Невероятно! ${charName} обвела Людмилу Викторовну вокруг пальца до звонка и выбралась из кровавого 28 кабинета с пятеркой по физике!`;
+    }
+  }
+
+  function resetToMenu() {
+    clearNuclearState();
+    document.getElementById("endScreen").classList.remove("active");
+    document.getElementById("startScreen").classList.add("active");
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (!gameRunning || e.repeat) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      slipFullSheet();
+      return;
+    }
+    const m = CHEAT_METHODS.find(item => item.key === e.key);
+    if (m) startCheating(m.id);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (!gameRunning) return;
+    const m = CHEAT_METHODS.find(item => item.key === e.key);
+    if (m && activeMethod && activeMethod.id === m.id) stopCheating();
+  });
+
+  initUI();
+</script>
+</body>
+</html>
